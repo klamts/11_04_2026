@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Cats – Reading Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF8C42;
+    --yellow: #FFD166;
+    --teal: #06D6A0;
+    --blue: #118AB2;
+    --pink: #EF476F;
+    --purple: #9B5DE5;
+    --bg: #FFF8F0;
+    --card: #ffffff;
+    --text: #2d2d2d;
+    --shadow: 0 4px 16px rgba(0,0,0,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, #FF8C42 0%, #FFD166 100%);
+    padding: 22px 20px 18px;
+    text-align: center;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 3px 12px rgba(255,140,66,.35);
+  }
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem; color: #fff;
+    text-shadow: 2px 3px 0 rgba(0,0,0,.15);
+    letter-spacing: 1px;
+  }
+  header p { color: #fff5e6; font-size: .92rem; margin-top: 3px; font-weight: 600; }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex; gap: 8px;
+    justify-content: center;
+    padding: 14px 16px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem; padding: 9px 22px;
+    border: none; border-radius: 50px; cursor: pointer;
+    transition: all .25s; outline: none;
+    background: #e8ddd0; color: #7a6a5a;
+    box-shadow: 0 2px 6px rgba(0,0,0,.08);
+  }
+  .tab-btn.active {
+    background: var(--orange); color: #fff;
+    box-shadow: 0 4px 14px rgba(255,140,66,.4);
+    transform: translateY(-2px);
+  }
+
+  /* ── SECTIONS ── */
+  .section { display: none; padding: 20px 16px 40px; max-width: 800px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ── PASSAGE CARD ── */
+  .passage-block {
+    background: var(--card); border-radius: 18px;
+    padding: 22px 20px; margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--orange);
+  }
+  .passage-block h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25rem; color: var(--orange);
+    margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .sentence-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 9px; flex-wrap: wrap;
+  }
+  .audio-btn {
+    background: var(--yellow); border: none; border-radius: 50%;
+    width: 34px; height: 34px; cursor: pointer; flex-shrink: 0;
+    font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: transform .15s;
+  }
+  .audio-btn:active { transform: scale(.88); }
+  .sentence-text {
+    font-size: 1.05rem; line-height: 1.7; flex: 1; min-width: 200px;
+    color: var(--text);
+  }
+  /* clickable vocab */
+  .vocab-word {
+    background: linear-gradient(120deg, #FFD16688 0%, #FFD16688 100%);
+    background-size: 100% 2px; background-repeat: no-repeat; background-position: 0 100%;
+    cursor: pointer; border-radius: 4px; padding: 0 2px;
+    transition: background-size .2s;
+    text-decoration: underline dotted var(--orange);
+    font-weight: 700; color: #b35e00;
+  }
+  .vocab-word:hover { background: #FFD16633; }
+
+  /* ── DICTIONARY MODAL ── */
+  #dict-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.45); z-index: 500;
+    align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #dict-overlay.open { display: flex; }
+  #dict-card {
+    background: #fff; border-radius: 22px; width: 100%; max-width: 420px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25); overflow: hidden;
+    animation: popIn .25s ease;
+  }
+  @keyframes popIn { from { transform: scale(.85); opacity:0 } to { transform: scale(1); opacity:1 } }
+  #dict-header {
+    background: linear-gradient(135deg, var(--orange), var(--yellow));
+    padding: 16px 20px 12px; position: relative;
+  }
+  #dict-word { font-family:'Fredoka One',cursive; font-size:1.7rem; color:#fff; }
+  #dict-pos { font-size:.85rem; color:#fff8ee; font-weight:700; margin-top:2px; }
+  #dict-ipa { font-size:.95rem; color:#fff3d9; margin-top:2px; }
+  #dict-close {
+    position:absolute; top:12px; right:14px;
+    background:rgba(255,255,255,.3); border:none; border-radius:50%;
+    width:30px; height:30px; cursor:pointer; font-size:1.1rem; color:#fff;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #dict-body { padding: 16px 20px 20px; }
+  #dict-meaning { font-size:1rem; margin-bottom:10px; line-height:1.6; }
+  #dict-meaning strong { color: var(--blue); }
+  #dict-example { font-style:italic; color:#666; font-size:.95rem; margin-bottom:12px; border-left:3px solid var(--yellow); padding-left:10px; }
+  #dict-img { width:100%; border-radius:12px; object-fit:cover; max-height:160px; background:#f0e8de; display:block; }
+  #dict-img-placeholder { width:100%; height:120px; border-radius:12px; background:linear-gradient(135deg,#FFD166,#FF8C42); display:flex; align-items:center; justify-content:center; color:#fff; font-size:2rem; }
+  .dict-audio-btn {
+    margin-top:12px; background:var(--teal); border:none; border-radius:50px;
+    padding:8px 20px; color:#fff; font-family:'Fredoka One',cursive;
+    font-size:1rem; cursor:pointer; display:flex; align-items:center; gap:7px;
+    box-shadow:0 3px 10px rgba(6,214,160,.3);
+  }
+
+  /* ── QUIZ SECTION ── */
+  .quiz-q {
+    background: var(--card); border-radius: 18px;
+    padding: 20px 18px; margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .q-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .q-num {
+    background: var(--blue); color:#fff;
+    font-family:'Fredoka One',cursive; font-size:1rem;
+    width:34px; height:34px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .q-audio-btn {
+    background: var(--yellow); border:none; border-radius:50%;
+    width:32px; height:32px; cursor:pointer;
+    font-size:.95rem; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.1); flex-shrink:0;
+  }
+  .q-text { font-size:1.02rem; font-weight:700; flex:1; line-height:1.5; }
+  .options { display:flex; flex-direction:column; gap:9px; margin-top:4px; }
+  .opt-btn {
+    background: #f5ece2; border: 2.5px solid #e0d0bc;
+    border-radius: 12px; padding: 10px 16px;
+    text-align: left; font-family:'Nunito',sans-serif;
+    font-size:.98rem; font-weight:600; cursor:pointer;
+    transition: all .2s; display:flex; align-items:center; gap:10px;
+    color: var(--text);
+  }
+  .opt-btn:hover:not(:disabled) { background:#FFD16644; border-color:var(--yellow); }
+  .opt-btn.correct { background:#d4f7ea; border-color:#06D6A0; color:#075; }
+  .opt-btn.wrong { background:#fde8ee; border-color:#EF476F; color:#900; }
+  .opt-btn:disabled { cursor:not-allowed; }
+  .opt-letter {
+    background:#fff; border-radius:50%; width:26px; height:26px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fredoka One',cursive; font-size:.9rem; flex-shrink:0;
+    border:2px solid #ccc;
+  }
+  .feedback-icon { font-size:1.1rem; display:none; }
+  .q-result { margin-top:10px; font-size:.9rem; font-weight:700; display:none; padding:7px 12px; border-radius:10px; }
+  .q-result.correct { background:#d4f7ea; color:#075; display:block; }
+  .q-result.wrong { background:#fde8ee; color:#900; display:block; }
+
+  /* score bar */
+  #score-bar {
+    background:#fff; border-radius:16px; padding:16px 20px; margin-bottom:20px;
+    box-shadow:var(--shadow); display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  #score-bar .score-label { font-family:'Fredoka One',cursive; font-size:1.1rem; color:var(--orange); }
+  #score-display { font-family:'Fredoka One',cursive; font-size:1.8rem; color:var(--blue); }
+  #reset-btn {
+    margin-left:auto; background:var(--pink); color:#fff; border:none;
+    border-radius:50px; padding:9px 20px; font-family:'Fredoka One',cursive;
+    font-size:1rem; cursor:pointer; box-shadow:0 3px 10px rgba(239,71,111,.3);
+  }
+
+  /* ── DICT SECTION ── */
+  .dict-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+  .dict-card-mini {
+    background:var(--card); border-radius:16px; padding:14px 12px;
+    box-shadow:var(--shadow); cursor:pointer; transition:transform .18s;
+    border-top:4px solid var(--orange); text-align:center;
+  }
+  .dict-card-mini:hover { transform:translateY(-3px); }
+  .dict-card-mini .dw { font-family:'Fredoka One',cursive; font-size:1rem; color:var(--orange); }
+  .dict-card-mini .dp { font-size:.78rem; color:#999; margin-top:2px; }
+
+  .emoji-icon { font-size:1.2rem; }
+
+  footer { text-align:center; padding:20px; color:#aaa; font-size:.8rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐱 House Cats</h1>
+  <p>Reading Lesson – A1/A2 Level</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('passage')">📖 Passage</button>
+  <button class="tab-btn" onclick="showTab('dictionary')">📚 Dictionary</button>
+  <button class="tab-btn" onclick="showTab('quiz')">✏️ Quiz</button>
+</div>
+
+<!-- ══════════ PASSAGE ══════════ -->
+<div id="passage" class="section active">
+
+  <!-- Pet Cats -->
+  <div class="passage-block">
+    <h2>🏠 Pet Cats</h2>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/1.wav','Many people have pet cats.')" title="Play">🔊</button>
+      <p class="sentence-text">Many people have <span class="vocab-word" onclick="openDict('pet cats')">pet cats</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/2.wav','They live with us.')" title="Play">🔊</button>
+      <p class="sentence-text">They <span class="vocab-word" onclick="openDict('live with')">live with</span> us.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/3.wav','We feed them and care for them.')" title="Play">🔊</button>
+      <p class="sentence-text">We <span class="vocab-word" onclick="openDict('feed')">feed</span> them and <span class="vocab-word" onclick="openDict('care for')">care for</span> them.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/4.wav','They sleep on our laps.')" title="Play">🔊</button>
+      <p class="sentence-text">They <span class="vocab-word" onclick="openDict('sleep on')">sleep on</span> <span class="vocab-word" onclick="openDict('our laps')">our laps</span>.</p>
+    </div>
+    <img src="part1/1.jpg" alt="Cat sleeping on lap" style="width:100%; border-radius:12px; margin-top:10px;">
+  </div>
+
+  <!-- Cat Fur -->
+  <div class="passage-block" style="border-color:var(--purple)">
+    <h2 style="color:var(--purple)">🐾 Cat Fur</h2>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/5.wav','Cats have soft fur from head to tail.')" title="Play">🔊</button>
+      <p class="sentence-text">Cats have <span class="vocab-word" onclick="openDict('soft fur')">soft fur</span> <span class="vocab-word" onclick="openDict('from head to tail')">from head to tail</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/6.wav','Their fur can be just one color.')" title="Play">🔊</button>
+      <p class="sentence-text">Their fur <span class="vocab-word" onclick="openDict('can be just one')">can be just one</span> color.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/7.wav','Or, their fur can be many different colors.')" title="Play">🔊</button>
+      <p class="sentence-text">Or, their fur <span class="vocab-word" onclick="openDict('can be many')">can be many</span> <span class="vocab-word" onclick="openDict('different colors')">different colors</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/8.wav','Cats can have stripes or spots.')" title="Play">🔊</button>
+      <p class="sentence-text">Cats can have <span class="vocab-word" onclick="openDict('stripes')">stripes</span> or <span class="vocab-word" onclick="openDict('spots')">spots</span>.</p>
+    </div>
+    <img src="part1/2.jpg" alt="Cat sleeping on lap" style="width:100%; border-radius:12px; margin-top:10px;">
+  </div>
+
+  <!-- Playful Cats -->
+  <div class="passage-block" style="border-color:var(--teal)">
+    <h2 style="color:var(--teal)">🎾 Playful Cats</h2>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/9.wav','Most cats like to play.')" title="Play">🔊</button>
+      <p class="sentence-text">Most cats like to play.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/10.wav','Kittens love to play even more than grown-up cats.')" title="Play">🔊</button>
+      <p class="sentence-text">Kittens love to play <span class="vocab-word" onclick="openDict('even more than')">even more than</span> <span class="vocab-word" onclick="openDict('grown-up cats')">grown-up cats</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/11.wav','Kittens run and jump and roll on their backs.')" title="Play">🔊</button>
+      <p class="sentence-text">Kittens run and jump and <span class="vocab-word" onclick="openDict('roll on')">roll on</span> <span class="vocab-word" onclick="openDict('their backs')">their backs</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/12.wav','They climb on things.')" title="Play">🔊</button>
+      <p class="sentence-text">They <span class="vocab-word" onclick="openDict('climb on')">climb on</span> things.</p>
+    </div>
+    <img src="part1/3.jpg" alt="Cat sleeping on lap" style="width:100%; border-radius:12px; margin-top:10px;">
+  </div>
+
+  <!-- Cats Inside -->
+  <div class="passage-block" style="border-color:var(--blue)">
+    <h2 style="color:var(--blue)">🪟 Cats Inside</h2>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/13.wav','Cats like sitting by a window.')" title="Play">🔊</button>
+      <p class="sentence-text">Cats like <span class="vocab-word" onclick="openDict('sitting by')">sitting by</span> <span class="vocab-word" onclick="openDict('a window')">a window</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/14.wav','They look out at the birds.')" title="Play">🔊</button>
+      <p class="sentence-text">They <span class="vocab-word" onclick="openDict('look out')">look out</span> <span class="vocab-word" onclick="openDict('at the birds')">at the birds</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/15.wav','Their tails move up and down.')" title="Play">🔊</button>
+      <p class="sentence-text">Their tails move <span class="vocab-word" onclick="openDict('up and down')">up and down</span>.</p>
+    </div>
+    <div class="sentence-row">
+      <button class="audio-btn" onclick="playAudio('part1/16.wav','Then, when cats get sleepy, they take a cat nap.')" title="Play">🔊</button>
+      <p class="sentence-text">Then, when cats <span class="vocab-word" onclick="openDict('get sleepy')">get sleepy</span>, they <span class="vocab-word" onclick="openDict('take a cat nap')">take a cat nap</span>.</p>
+    </div>
+    <img src="part1/4.jpg" alt="Cat sleeping on lap" style="width:100%; border-radius:12px; margin-top:10px;">
+  </div>
+  
+</div>
+
+<!-- ══════════ DICTIONARY TAB ══════════ -->
+<div id="dictionary" class="section">
+  <div class="dict-grid" id="dict-grid"></div>
+</div>
+
+<!-- ══════════ QUIZ TAB ══════════ -->
+<div id="quiz" class="section">
+  <div id="score-bar">
+    <span class="score-label">⭐ Score:</span>
+    <span id="score-display">0 / 8</span>
+    <button id="reset-btn" onclick="resetQuiz()">🔄 Reset</button>
+  </div>
+  <div id="quiz-container"></div>
+</div>
+
+<!-- ══════════ DICTIONARY MODAL ══════════ -->
+<div id="dict-overlay" onclick="closeDictIfOutside(event)">
+  <div id="dict-card">
+    <div id="dict-header">
+      <button id="dict-close" onclick="closeDict()">✕</button>
+      <div id="dict-word"></div>
+      <div id="dict-pos"></div>
+      <div id="dict-ipa"></div>
+    </div>
+    <div id="dict-body">
+      <div id="dict-meaning"></div>
+      <div id="dict-example"></div>
+      <div id="dict-img-wrap"></div>
+      <button class="dict-audio-btn" onclick="playDictAudio()">🔊 Nghe phát âm</button>
+    </div>
+  </div>
+</div>
+
+<footer>🐾 House Cats Reading Lesson – A1/A2</footer>
+
+<script>
+// ══════════ TAB SWITCHING ══════════
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ══════════ AUDIO ══════════
+let currentUtterance = null;
+function playAudio(file, text) {
+  // Try .wav file first, fallback to TTS
+  const audio = new Audio(file);
+  audio.onerror = () => speakTTS(text);
+  audio.play().catch(() => speakTTS(text));
+}
+function speakTTS(text) {
+  if (currentUtterance) speechSynthesis.cancel();
+  currentUtterance = new SpeechSynthesisUtterance(text);
+  currentUtterance.lang = 'en-US';
+  currentUtterance.rate = 0.85;
+  speechSynthesis.speak(currentUtterance);
+}
+
+// ══════════ VOCAB DICTIONARY DATA ══════════
+const dictData = {
+  "pet cats": {
+    word: "pet cats",
+    pos: "noun phrase",
+    ipa: "/pɛt kæts/",
+    meaning: "<strong>Pet cats</strong> (mèo nuôi) – Cats that live with people at home, not wild cats.",
+    example: "Many people have <em>pet cats</em> at home.",
+    img: "partD/pet_cats.jpg",
+    audio: "partD/1.wav"
+  },
+  "live with": {
+    word: "live with",
+    pos: "phrasal verb",
+    ipa: "/lɪv wɪð/",
+    meaning: "<strong>Live with</strong> (sống cùng với) – To stay and share a home with someone. ⚠️ Khác <em>live in</em> (sống ở nơi nào đó): 'I live in Hanoi.' vs 'I live with my family.'",
+    example: "Cats <em>live with</em> us in our house.",
+    img: "partD/live_with.jpg",
+    audio: "partD/2.wav"
+  },
+  "feed": {
+    word: "feed",
+    pos: "verb",
+    ipa: "/fiːd/",
+    meaning: "<strong>Feed</strong> (cho ăn) – To give food to a person or animal.",
+    example: "We <em>feed</em> our cat every morning.",
+    img: "partD/feed.jpg",
+    audio: "partD/3.wav"
+  },
+  "care for": {
+    word: "care for",
+    pos: "phrasal verb",
+    ipa: "/kɛr fɔr/",
+    meaning: "<strong>Care for</strong> (chăm sóc) – To look after someone or something and keep them healthy and happy.",
+    example: "We <em>care for</em> our cat by giving it food and love.",
+    img: "partD/care_for.jpg",
+    audio: "partD/4.wav"
+  },
+  "sleep on": {
+    word: "sleep on",
+    pos: "verb phrase",
+    ipa: "/sliːp ɒn/",
+    meaning: "<strong>Sleep on</strong> (ngủ trên) – To rest or sleep while on top of something.",
+    example: "The cat likes to <em>sleep on</em> the sofa.",
+    img: "partD/sleep_on.jpg",
+    audio: "partD/5.wav"
+  },
+  "our laps": {
+    word: "our laps",
+    pos: "noun phrase",
+    ipa: "/aʊər læps/",
+    meaning: "<strong>Lap</strong> (đùi / lòng) – The flat area on your thighs when you are sitting down. Cats love to sit there!",
+    example: "The cat sleeps on <em>our laps</em> while we watch TV.",
+    img: "partD/laps.jpg",
+    audio: "partD/6.wav"
+  },
+  "soft fur": {
+    word: "soft fur",
+    pos: "noun phrase",
+    ipa: "/sɒft fɜːr/",
+    meaning: "<strong>Soft fur</strong> (lông mềm) – The short, smooth hair that covers a cat's body. It feels very nice to touch!",
+    example: "I love to pet my cat's <em>soft fur</em>.",
+    img: "partD/fur.jpg",
+    audio: "partD/7.wav"
+  },
+  "from head to tail": {
+    word: "from head to tail",
+    pos: "prepositional phrase",
+    ipa: "/frəm hɛd tə teɪl/",
+    meaning: "<strong>From head to tail</strong> (từ đầu đến đuôi) – Covering the whole body; all over.",
+    example: "The cat has orange fur <em>from head to tail</em>.",
+    img: "partD/head_to_tail.jpg",
+    audio: "partD/8.wav"
+  },
+  "can be just one": {
+    word: "can be just one",
+    pos: "verb phrase",
+    ipa: "/kæn biː dʒʌst wʌn/",
+    meaning: "<strong>Can be just one</strong> (có thể chỉ là một) – It is possible to have only a single color; not mixed.",
+    example: "A cat's fur <em>can be just one</em> color, like all white.",
+    img: "partD/one_color.jpg",
+    audio: "partD/9.wav"
+  },
+  "can be many": {
+    word: "can be many",
+    pos: "verb phrase",
+    ipa: "/kæn biː ˈmɛni/",
+    meaning: "<strong>Can be many</strong> (có thể là nhiều) – It is possible to have more than one; several.",
+    example: "A cat's fur <em>can be many</em> colors at the same time.",
+    img: "partD/many_colors.jpg",
+    audio: "partD/10.wav"
+  },
+  "different colors": {
+    word: "different colors",
+    pos: "noun phrase",
+    ipa: "/ˈdɪf.ər.ənt ˈkʌl.ərz/",
+    meaning: "<strong>Different colors</strong> (nhiều màu khác nhau) – More than one color that are not the same.",
+    example: "Some cats have <em>different colors</em> — black, white, and orange.",
+    img: "partD/diff_colors.jpg",
+    audio: "partD/11.wav"
+  },
+  "stripes": {
+    word: "stripes",
+    pos: "noun (plural)",
+    ipa: "/straɪps/",
+    meaning: "<strong>Stripes</strong> (sọc, vằn) – Long, thin lines of color on fur. Like a tiger!",
+    example: "The cat has brown <em>stripes</em> on its back.",
+    img: "partD/stripes.jpg",
+    audio: "partD/12.wav"
+  },
+  "spots": {
+    word: "spots",
+    pos: "noun (plural)",
+    ipa: "/spɒts/",
+    meaning: "<strong>Spots</strong> (đốm) – Small round marks of color on fur. Like a leopard!",
+    example: "The cat has black <em>spots</em> on its white fur.",
+    img: "partD/spots.jpg",
+    audio: "partD/13.wav"
+  },
+  "even more than": {
+    word: "even more than",
+    pos: "adverb phrase",
+    ipa: "/ˈiːvən mɔːr ðən/",
+    meaning: "<strong>Even more than</strong> (còn hơn cả) – To a greater degree; used to make a comparison stronger.",
+    example: "Kittens love to play <em>even more than</em> adult cats do.",
+    img: "partD/even_more.jpg",
+    audio: "partD/14.wav"
+  },
+  "grown-up cats": {
+    word: "grown-up cats",
+    pos: "noun phrase",
+    ipa: "/ɡrəʊn.ʌp kæts/",
+    meaning: "<strong>Grown-up cats</strong> (mèo trưởng thành) – Adult cats that are fully grown, not kittens.",
+    example: "<em>Grown-up cats</em> sleep more than kittens.",
+    img: "partD/grown_up.jpg",
+    audio: "partD/15.wav"
+  },
+  "roll on": {
+    word: "roll on",
+    pos: "phrasal verb",
+    ipa: "/rəʊl ɒn/",
+    meaning: "<strong>Roll on</strong> (lăn trên) – To turn your body over on a surface.",
+    example: "The kitten likes to <em>roll on</em> the carpet.",
+    img: "partD/roll_on.jpg",
+    audio: "partD/16.wav"
+  },
+  "their backs": {
+    word: "their backs",
+    pos: "noun phrase",
+    ipa: "/ðɛr bæks/",
+    meaning: "<strong>Back</strong> (lưng) – The part of the body that is opposite to the front/belly.",
+    example: "The kitten rolls on <em>its back</em> and shows its belly.",
+    img: "partD/back.jpg",
+    audio: "partD/17.wav"
+  },
+  "climb on": {
+    word: "climb on",
+    pos: "phrasal verb",
+    ipa: "/klaɪm ɒn/",
+    meaning: "<strong>Climb on</strong> (leo lên / trèo lên) – To go up on top of something using your hands, feet, or paws.",
+    example: "Our cat loves to <em>climb on</em> the bookshelf.",
+    img: "partD/climb.jpg",
+    audio: "partD/18.wav"
+  },
+  "sitting by": {
+    word: "sitting by",
+    pos: "verb phrase",
+    ipa: "/ˈsɪt.ɪŋ baɪ/",
+    meaning: "<strong>Sitting by</strong> (ngồi cạnh / ngồi bên) – To be seated next to or very close to something.",
+    example: "The cat is <em>sitting by</em> the door waiting for us.",
+    img: "partD/sitting_by.jpg",
+    audio: "partD/19.wav"
+  },
+  "a window": {
+    word: "a window",
+    pos: "noun",
+    ipa: "/ə ˈwɪn.doʊ/",
+    meaning: "<strong>Window</strong> (cửa sổ) – An opening in a wall with glass that lets in light and lets you see outside.",
+    example: "The cat looks through <em>the window</em> at the birds.",
+    img: "partD/window.jpg",
+    audio: "partD/20.wav"
+  },
+  "look out": {
+    word: "look out",
+    pos: "phrasal verb",
+    ipa: "/lʊk aʊt/",
+    meaning: "<strong>Look out</strong> (nhìn ra ngoài) – To direct your eyes outward, through a window or opening.",
+    example: "I <em>look out</em> the window every morning.",
+    img: "partD/look_out.jpg",
+    audio: "partD/21.wav"
+  },
+  "at the birds": {
+    word: "at the birds",
+    pos: "prepositional phrase",
+    ipa: "/æt ðə bɜːrdz/",
+    meaning: "<strong>At the birds</strong> (nhìn vào những con chim) – Directing attention or gaze toward birds.",
+    example: "My cat stares <em>at the birds</em> outside all day.",
+    img: "partD/birds.jpg",
+    audio: "partD/22.wav"
+  },
+  "up and down": {
+    word: "up and down",
+    pos: "adverb phrase",
+    ipa: "/ʌp ænd daʊn/",
+    meaning: "<strong>Up and down</strong> (lên và xuống) – Moving in one direction then back in the opposite direction repeatedly.",
+    example: "The cat's tail moved <em>up and down</em> when it saw a bird.",
+    img: "partD/up_down.jpg",
+    audio: "partD/23.wav"
+  },
+  "get sleepy": {
+    word: "get sleepy",
+    pos: "verb phrase",
+    ipa: "/ɡɛt ˈsliː.pi/",
+    meaning: "<strong>Get sleepy</strong> (trở nên buồn ngủ) – To start feeling the need to sleep; to become tired.",
+    example: "I always <em>get sleepy</em> after lunch.",
+    img: "partD/sleepy.jpg",
+    audio: "partD/24.wav"
+  },
+  "take a cat nap": {
+    word: "take a cat nap",
+    pos: "verb phrase",
+    ipa: "/teɪk ə kæt næp/",
+    meaning: "<strong>Take a cat nap</strong> (chợp mắt một chút) – To have a short sleep, especially during the day. Cats sleep many short sleeps!",
+    example: "My dad likes to <em>take a cat nap</em> on the sofa.",
+    img: "partD/cat_nap.jpg",
+    audio: "partD/25.wav"
+  }
+};
+
+// Build mini dictionary grid
+function buildDictGrid() {
+  const grid = document.getElementById('dict-grid');
+  grid.innerHTML = '';
+  Object.keys(dictData).forEach(key => {
+    const d = dictData[key];
+    const card = document.createElement('div');
+    card.className = 'dict-card-mini';
+    card.innerHTML = `<div class="dw">${d.word}</div><div class="dp">${d.pos}</div>`;
+    card.onclick = () => openDict(key);
+    grid.appendChild(card);
+  });
+}
+buildDictGrid();
+
+// ══════════ DICTIONARY MODAL ══════════
+let currentDictEntry = null;
+function openDict(key) {
+  const d = dictData[key];
+  if (!d) return;
+  currentDictEntry = d;
+  document.getElementById('dict-word').textContent = d.word;
+  document.getElementById('dict-pos').textContent = d.pos;
+  document.getElementById('dict-ipa').textContent = d.ipa;
+  document.getElementById('dict-meaning').innerHTML = d.meaning;
+  document.getElementById('dict-example').innerHTML = '"' + d.example + '"';
+  // image
+  const wrap = document.getElementById('dict-img-wrap');
+  wrap.innerHTML = '';
+  const img = document.createElement('img');
+  img.id = 'dict-img';
+  img.src = d.img;
+  img.alt = d.word;
+  img.onerror = function() {
+    wrap.innerHTML = `<div id="dict-img-placeholder">🐱</div>`;
+  };
+  wrap.appendChild(img);
+  document.getElementById('dict-overlay').classList.add('open');
+}
+function closeDict() {
+  document.getElementById('dict-overlay').classList.remove('open');
+}
+function closeDictIfOutside(e) {
+  if (e.target === document.getElementById('dict-overlay')) closeDict();
+}
+function playDictAudio() {
+  if (!currentDictEntry) return;
+  const a = new Audio(currentDictEntry.audio);
+  a.onerror = () => speakTTS(currentDictEntry.word);
+  a.play().catch(() => speakTTS(currentDictEntry.word));
+}
+
+// ══════════ QUIZ DATA ══════════
+const quizData = [
+  {
+    q: "This passage is about —",
+    audio: "part2/1.wav",
+    options: ["cats that jump.", "cats that are pets.", "cats that are kittens."],
+    answer: 1,
+    explain: "✅ Đúng! Bài đọc nói về các loại mèo nuôi trong nhà – pet cats."
+  },
+  {
+    q: "Each part of the article tells —",
+    audio: "part2/2.wav",
+    options: ["what cats are like.", "why cats sleep a lot.", "how to care for cats."],
+    answer: 0,
+    explain: "✅ Đúng! Mỗi phần mô tả một đặc điểm của mèo (lông, vui chơi, thói quen)."
+  },
+  {
+    q: "Which heading has text under it that tells about kittens?",
+    audio: "part2/3.wav",
+    options: ["Pet Cats", "Cat Fur", "Playful Cats"],
+    answer: 2,
+    explain: "✅ Đúng! Phần 'Playful Cats' nói về kittens – mèo con thích chơi."
+  },
+  {
+    q: "A kitten is —",
+    audio: "part2/4.wav",
+    options: ["a pet cat.", "a baby cat.", "an inside cat."],
+    answer: 1,
+    explain: "✅ Đúng! Kitten = mèo con (baby cat)."
+  },
+  {
+    q: "What do kittens love even more than grown-up cats?",
+    audio: "part2/5.wav",
+    options: ["to play", "to sleep", "to watch birds"],
+    answer: 0,
+    explain: "✅ Đúng! Bài đọc nói: 'Kittens love to play even more than grown-up cats.'"
+  },
+  {
+    q: "What does the picture show you?",
+    audio: "part2/6.wav",
+    options: ["What cats like to eat.", "Where cats find birds.", "How cats go in and out."],
+    answer: 1,
+    explain: "✅ Đúng! Hình ảnh cho thấy mèo nhìn ra cửa sổ nơi có chim."
+  },
+  {
+    q: "Read this sentence from the passage. What is the root word of 'sitting'?",
+    audio: "part2/7.wav",
+    options: ["sit", "ing", "ting"],
+    answer: 0,
+    explain: "✅ Đúng! Root word (từ gốc) của 'sitting' là 'sit'. Thêm -ting để tạo dạng tiếp diễn."
+  },
+  {
+    q: "Read this sentence: 'Cats have soft fur from head to tail.' What does 'from head to tail' mean?",
+    audio: "part2/8.wav",
+    options: ["on top", "all over", "in two places"],
+    answer: 1,
+    explain: "✅ Đúng! 'From head to tail' nghĩa là khắp cơ thể = all over."
+  }
+];
+
+let score = 0;
+let answered = new Array(quizData.length).fill(false);
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  quizData.forEach((q, qi) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.id = 'q' + qi;
+    const letters = ['A','B','C'];
+    const opts = q.options.map((opt, oi) => `
+      <button class="opt-btn" id="opt-${qi}-${oi}" onclick="checkAnswer(${qi},${oi})">
+        <span class="opt-letter">${letters[oi]}</span>
+        ${opt}
+      </button>
+    `).join('');
+    div.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">${qi+1}</span>
+        <button class="q-audio-btn" onclick="playAudio('${q.audio}','${q.q.replace(/'/g,"\\'")}')">🔊</button>
+        <span class="q-text">${q.q}</span>
+      </div>
+      <div class="options">${opts}</div>
+      <div class="q-result" id="res-${qi}"></div>
+    `;
+    container.appendChild(div);
+  });
+  updateScore();
+}
+
+function checkAnswer(qi, oi) {
+  if (answered[qi]) return;
+  answered[qi] = true;
+  const correct = quizData[qi].answer;
+  const buttons = document.querySelectorAll(`[id^="opt-${qi}-"]`);
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === correct) btn.classList.add('correct');
+    if (i === oi && oi !== correct) btn.classList.add('wrong');
+  });
+  const res = document.getElementById('res-' + qi);
+  if (oi === correct) {
+    score++;
+    res.className = 'q-result correct';
+    res.textContent = quizData[qi].explain;
+  } else {
+    res.className = 'q-result wrong';
+    res.textContent = '❌ Chưa đúng! Đáp án đúng là: ' + ['A','B','C'][correct] + '. ' + quizData[qi].explain;
+  }
+  updateScore();
+}
+
+function updateScore() {
+  document.getElementById('score-display').textContent = score + ' / ' + quizData.length;
+}
+
+function resetQuiz() {
+  score = 0;
+  answered = new Array(quizData.length).fill(false);
+  buildQuiz();
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
